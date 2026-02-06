@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prince OSINT | Elite Indian Intelligence</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .neon-bg { position:fixed; inset:0; pointer-events:none; z-index:0; background: radial-gradient(circle at 15% 25%, rgba(99,102,241,0.12) 0%, transparent 40%), radial-gradient(circle at 85% 75%, rgba(34,211,238,0.08) 0%, transparent 50%); }
+        .neon-particle {
+            position:absolute; border-radius:50%; background:linear-gradient(135deg,#6366f1,#22d3ee);
+            box-shadow:0 0 40px #6366f1, 0 0 80px #22d3ee; animation:neon-drift 30s infinite linear; opacity:0.12;
+        }
+        .neon-particle:nth-child(1) { width:220px; height:220px; top:12%; left:6%; animation-delay:0s; }
+        .neon-particle:nth-child(2) { width:140px; height:140px; top:70%; right:10%; animation-delay:10s; }
+        .neon-particle:nth-child(3) { width:100px; height:100px; bottom:18%; left:22%; animation-delay:18s; }
+        @keyframes neon-drift { 0%,100% {transform:translate(0,0) rotate(0deg);} 25% {transform:translate(80px,-50px) rotate(90deg);} 50% {transform:translate(0,0) rotate(180deg);} 75% {transform:translate(-60px,40px) rotate(270deg);} }
+        .container { max-width:1280px; margin:0 auto; padding:0 24px; position:relative; z-index:1; }
+        header { padding:40px 0 24px; background:rgba(10,10,15,0.85); backdrop-filter:blur(16px); border-bottom:1px solid rgba(99,102,241,0.18); position:sticky; top:0; z-index:100; }
+        .logo { display:flex; align-items:center; gap:16px; }
+        .logo-icon { font-size:2.8rem; color:#6366f1; text-shadow:0 0 20px #6366f1; }
+        .logo-text h1 { font-family:'Orbitron',sans-serif; font-size:2.6rem; font-weight:700; background:linear-gradient(90deg,#a5b4fc,#67e8f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-shadow:0 0 30px rgba(99,102,241,0.7); }
+        .logo-text p { color:#94a3b8; font-size:1rem; letter-spacing:1.5px; }
+        .hero { padding:100px 0 60px; text-align:center; }
+        .hero h2 { font-family:'Orbitron',sans-serif; font-size:4rem; font-weight:700; background:linear-gradient(90deg,#c084fc,#38bdf8,#a5b4fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:24px; text-shadow:0 0 50px rgba(99,102,241,0.6); }
+        .hero p { font-size:1.35rem; color:#cbd5e1; max-width:760px; margin:0 auto 48px; }
+        .lookup-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(480px,1fr)); gap:32px; margin-bottom:80px; }
+        .lookup-card {
+            background:rgba(15,23,42,0.65); border-radius:24px; padding:40px; border:1px solid rgba(99,102,241,0.28);
+            backdrop-filter:blur(16px); box-shadow:0 20px 60px rgba(0,0,0,0.7); transition:all 0.4s ease;
+        }
+        .lookup-card:hover { transform:translateY(-8px); box-shadow:0 30px 80px rgba(99,102,241,0.25); }
+        .card-title { font-family:'Orbitron',sans-serif; font-size:2.2rem; background:linear-gradient(90deg,#a5b4fc,#67e8f9); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:28px; display:flex; align-items:center; gap:16px; }
+        .input-field { width:100%; padding:20px 24px; font-size:1.25rem; background:rgba(30,41,59,0.8); border:2px solid rgba(99,102,241,0.4); border-radius:16px; color:white; outline:none; transition:all 0.3s; margin-bottom:24px; }
+        .input-field:focus { border-color:#6366f1; box-shadow:0 0 0 4px rgba(99,102,241,0.3), inset 0 0 12px rgba(99,102,241,0.2); }
+        .search-btn { width:100%; padding:20px; background:linear-gradient(135deg,#6366f1,#22d3ee); color:white; border:none; border-radius:16px; font-size:1.25rem; font-weight:600; cursor:pointer; transition:all 0.4s; box-shadow:0 10px 30px rgba(99,102,241,0.45); }
+        .search-btn:hover { transform:translateY(-3px); box-shadow:0 20px 60px rgba(99,102,241,0.65); }
+        .loader { display:none; text-align:center; padding:80px 0; }
+        .spinner { width:70px; height:70px; border:8px solid rgba(99,102,241,0.2); border-top:8px solid #6366f1; border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 32px; box-shadow:0 0 40px rgba(99,102,241,0.6); }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .result-box { background:rgba(15,23,42,0.7); border-radius:20px; padding:32px; border:1px solid rgba(99,102,241,0.3); backdrop-filter:blur(12px); margin-top:40px; box-shadow:0 20px 50px rgba(0,0,0,0.6); display:none; }
+        .section-title { font-family:'Orbitron',sans-serif; font-size:1.8rem; color:#a5b4fc; margin:32px 0 16px; border-bottom:1px solid rgba(99,102,241,0.3); padding-bottom:12px; }
+        .info-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; margin-bottom:20px; }
+        .info-item { background:rgba(30,41,59,0.6); padding:20px; border-radius:16px; border:1px solid rgba(99,102,241,0.2); }
+        .info-label { color:#94a3b8; font-size:0.95rem; font-weight:500; margin-bottom:8px; }
+        .info-value { color:#e2e8f0; font-size:1.15rem; word-break:break-word; white-space:pre-wrap; }
+        .copy-btn { margin-top:24px; padding:16px 32px; background:#10b981; color:white; border:none; border-radius:12px; font-weight:600; cursor:pointer; transition:all 0.3s; }
+        .copy-btn:hover { background:#059669; transform:translateY(-2px); }
+        .error-msg { color:#f87171; font-size:1.1rem; text-align:center; padding:40px 0; display:none; }
+        footer { text-align:center; padding:60px 0 40px; color:#64748b; border-top:1px solid rgba(99,102,241,0.15); }
+        @media (max-width:768px) { .hero h2 { font-size:3rem; } .lookup-grid { grid-template-columns:1fr; } .info-row { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+    <div class="neon-bg">
+        <div class="neon-particle"></div>
+        <div class="neon-particle"></div>
+        <div class="neon-particle"></div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-crown"></i></div>
+                <div class="logo-text">
+                    <h1>Prince OSINT</h1>
+                    <p>Elite Indian Number & Vehicle Intelligence</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h2>Prince OSINT</h2>
+            <p>Real-time phone & vehicle RC extraction — no limits, no bullshit.</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="lookup-grid">
+            <!-- Phone Lookup -->
+            <div class="lookup-card">
+                <h3 class="card-title"><i class="fas fa-phone-volume"></i> Phone Intelligence</h3>
+                <input id="phoneInput" class="input-field" type="tel" placeholder="10-digit number (9560963277)" maxlength="10" autofocus>
+                <button class="search-btn" onclick="lookupPhone()"><i class="fas fa-search"></i> Extract Phone</button>
+                <div id="phoneLoader" class="loader"><div class="spinner"></div></div>
+                <div id="phoneResult" class="result-box"></div>
+                <div id="phoneError" class="error-msg"></div>
+            </div>
+
+            <!-- Vehicle Lookup -->
+            <div class="lookup-card">
+                <h3 class="card-title"><i class="fas fa-car"></i> Vehicle RC Intelligence</h3>
+                <input id="rcInput" class="input-field" type="text" placeholder="RC number (DL1AB1234)" maxlength="12">
+                <button class="search-btn" onclick="lookupVehicle()"><i class="fas fa-search"></i> Extract Vehicle</button>
+                <div id="vehicleLoader" class="loader"><div class="spinner"></div></div>
+                <div id="vehicleResult" class="result-box"></div>
+                <div id="vehicleError" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Prince OSINT • 2026 • Raw power, no restrictions
+    </footer>
+
+    <script>
+        // Helper to create clean info box
+        function createBox(label, value) {
+            if (value === null || value === undefined || value === '') value = 'N/A';
+            if (typeof value === 'object') value = JSON.stringify(value, null, 2).replace(/\n/g, '<br>');
+            return `<div class="info-item">
+                <div class="info-label">${label.replace(/_/g,' ').toUpperCase()}</div>
+                <div class="info-value">${value}</div>
+            </div>`;
+        }
+
+        // Phone Lookup
+        async function lookupPhone() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            if (!phone || phone.length !== 10 || !/^\d{10}$/.test(phone)) return alert('10-digit valid number daal');
+
+            const loader = document.getElementById('phoneLoader');
+            const result = document.getElementById('phoneResult');
+            const error = document.getElementById('phoneError');
+
+            loader.style.display = 'block';
+            result.style.display = 'none';
+            error.style.display = 'none';
+            result.innerHTML = '';
+
+            try {
+                // Multiple proxy fallback
+                const proxies = [
+                    `https://api.allorigins.win/raw?url=`,
+                    `https://corsproxy.io/?`,
+                    `https://api.codetabs.com/v1/proxy?quest=`
+                ];
+
+                let data;
+                for (let proxy of proxies) {
+                    try {
+                        const url = proxy + encodeURIComponent(`https://dev-dark.vercel.app/api/phone-info?phone=${phone}&format=clean`);
+                        const res = await fetch(url, { mode: 'cors' });
+                        if (res.ok) {
+                            data = await res.json();
+                            break;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!data) throw new Error('All proxies failed — VPN laga ke try kar');
+
+                if (data.error) throw new Error(data.error);
+
+                let html = '<div class="info-row">';
+                for (let key in data) {
+                    html += createBox(key, data[key]);
+                }
+                html += '</div>';
+                html += `<button class="copy-btn" onclick="navigator.clipboard.writeText('${JSON.stringify(data,null,2).replace(/'/g,"\\'")}')">Copy Full JSON</button>`;
+
+                result.innerHTML = html;
+                result.style.display = 'block';
+            } catch (err) {
+                error.innerText = `Error: ${err.message}\nTry: chrome://flags → Insecure origins treated as secure → add https://dev-dark.vercel.app`;
+                error.style.display = 'block';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        // Vehicle RC Lookup
+        async function lookupVehicle() {
+            const rc = document.getElementById('rcInput').value.trim().toUpperCase();
+            if (!rc || rc.length < 8) return alert('Valid RC number daal (min 8 chars)');
+
+            const loader = document.getElementById('vehicleLoader');
+            const result = document.getElementById('vehicleResult');
+            const error = document.getElementById('vehicleError');
+
+            loader.style.display = 'block';
+            result.style.display = 'none';
+            error.style.display = 'none';
+            result.innerHTML = '';
+
+            try {
+                const proxies = [
+                    `https://api.allorigins.win/raw?url=`,
+                    `https://corsproxy.io/?`,
+                    `https://api.codetabs.com/v1/proxy?quest=`
+                ];
+
+                let htmlText;
+                for (let proxy of proxies) {
+                    try {
+                        const url = proxy + encodeURIComponent(`https://vahanx.in/rc-search/${rc}`);
+                        const res = await fetch(url);
+                        if (res.ok) {
+                            htmlText = await res.text();
+                            break;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!htmlText) throw new Error('All proxies failed for vahanx.in');
+
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(htmlText, 'text/html');
+
+                let htmlOut = '<div class="info-row">';
+
+                // Registration
+                const reg = doc.querySelector('h1')?.textContent.trim() || rc;
+                htmlOut += createBox('Registration Number', reg);
+
+                // All card data
+                doc.querySelectorAll('.hrcd-cardbody').forEach(card => {
+                    const lbl = card.querySelector('span')?.textContent.trim();
+                    const val = card.querySelector('p')?.textContent.trim();
+                    if (lbl && val) {
+                        htmlOut += createBox(lbl, val);
+                    }
+                });
+
+                htmlOut += '</div>';
+                htmlOut += `<button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('vehicleResult').innerText)">Copy All Details</button>`;
+
+                result.innerHTML = htmlOut;
+                result.style.display = 'block';
+            } catch (err) {
+                error.innerText = `Error: \( {err.message}\nLast resort: https://cors-anywhere.herokuapp.com/https://vahanx.in/rc-search/ \){rc}`;
+                error.style.display = 'block';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        // Enter key
+        document.getElementById('phoneInput').addEventListener('keypress', e => { if(e.key==='Enter') lookupPhone(); });
+        document.getElementById('rcInput').addEventListener('keypress', e => { if(e.key==='Enter') lookupVehicle(); });
+    </script>
+</body>
+</html>
